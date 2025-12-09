@@ -1,0 +1,140 @@
+﻿<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8" />
+<title>锵锵锵，这是独属于糯糯的祝福哦~</title>
+
+<style>
+    body {
+        margin: 0;
+        overflow: hidden;
+        background: #fff5f8;
+        font-family: "微软雅黑", sans-serif;
+    }
+
+    .msg-box {
+        position: absolute;
+        padding: 12px 18px;
+        background: pink;
+        border-radius: 12px;
+        font-size: 16px;
+        font-weight: bold;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+        opacity: 0;
+        transform: scale(0.6);
+        animation: fadeIn 0.35s ease forwards, floatUp 1.5s ease-in-out infinite alternate;
+        pointer-events: none;
+        user-select: none;
+    }
+
+    @keyframes fadeIn {
+        from { opacity: 0; transform: scale(0.6); }
+        to   { opacity: 1; transform: scale(1); }
+    }
+
+    @keyframes floatUp {
+        from { transform: translateY(0px); }
+        to   { transform: translateY(-30px); }
+    }
+</style>
+</head>
+<body>
+
+<script>
+// ==============================
+// 配置：祝福语 & 颜色
+// ==============================
+const tips = [
+    "好好睡觉哦","好好爱自己","好好吃饭","保持好心情",
+    "圣诞快乐","顺顺利利","万事如意","心想事成",
+    "好运连连","水逆退散","绝不挂科","开开心心","快快乐乐","ˋ( ° ▽、° ) ","(。・ω・。)","o(〃＾▽＾〃)o","(　o=^•ェ•)o　┏━┓","早上好~","中午好~","还有晚上好~","十连双黄","单抽出金","嘻嘻，惊不惊喜","在生命的每一天熠熠生辉","欢喜白色"
+];
+
+const colors = ["pink","lightblue","lightgreen","lemonchiffon","hotpink","skyblue"];
+
+let ALL_BOXES = [];
+
+// 创建一个“弹窗”
+function createBox(x, y, text=null) {
+    const div = document.createElement("div");
+    div.className = "msg-box";
+    div.innerText = text || tips[Math.floor(Math.random()*tips.length)];
+    div.style.left = x + "px";
+    div.style.top  = y + "px";
+    div.style.background = colors[Math.floor(Math.random() * colors.length)];
+    document.body.appendChild(div);
+    ALL_BOXES.push(div);
+    return div;
+}
+
+// 心形轨迹
+function heartPoints(n, w, h) {
+    let pts = [];
+    for (let i=0; i<n; i++) {
+        let th = (i / n) * Math.PI * 2;
+        let x = 16 * Math.pow(Math.sin(th), 3);
+        let y = 13*Math.cos(th) - 5*Math.cos(2*th) - 2*Math.cos(3*th) - Math.cos(4*th);
+        let sx = Math.floor(w/2 + x*20 - 60);
+        let sy = Math.floor(h/2 - y*20 - 60);
+        pts.push({x: sx, y: sy});
+    }
+    return pts;
+}
+
+// 全部移除
+function removeAll() {
+    ALL_BOXES.forEach(d => d.remove());
+    ALL_BOXES = [];
+}
+
+// 空格关闭全部
+document.addEventListener("keydown", ev => {
+    if (ev.code === "Space") removeAll();
+});
+
+// ==============================
+// 主流程
+// ==============================
+async function main() {
+    const w = window.innerWidth;
+    const h = window.innerHeight;
+
+    // 1. 心形弹窗
+    const n = 80;
+    const pts = heartPoints(n, w, h);
+    for (let i=0; i<pts.length; i++) {
+        const p = pts[i];
+        createBox(p.x, p.y, i === pts.length-1 ? "充实自己" : null);
+        await new Promise(r => setTimeout(r, 30));
+    }
+
+    await new Promise(r => setTimeout(r, 1000));
+
+    removeAll();
+
+    // 2. 随机满屏弹窗
+    const total = Math.floor((w/150)*(h/60) + 40);
+    for (let i=0; i<total; i++) {
+        const x = Math.random()*(w - 150);
+        const y = Math.random()*(h - 60);
+        createBox(x, y);
+        await new Promise(r => setTimeout(r, 5));
+    }
+
+    // 3. 自动渐隐
+    await new Promise(r => setTimeout(r, 10000));
+    
+    const interval = 1000 / ALL_BOXES.length;
+    for (const b of ALL_BOXES) {
+        b.remove();
+        await new Promise(r => setTimeout(r, interval));
+    }
+
+    ALL_BOXES = [];
+}
+
+main();
+</script>
+
+</body>
+</html>
